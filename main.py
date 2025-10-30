@@ -1,7 +1,10 @@
 import asyncio
+import logging
 from datetime import datetime, timedelta, timezone
 
 from time_gpt.prometheus.prometheus_client import PrometheusClient
+
+logger = logging.getLogger(__name__)
 
 
 async def main():
@@ -15,7 +18,7 @@ async def main():
     result = await prometheus_client.query_range_df(
         "cpu", start=start_time, end=end_time, step=timedelta(minutes=5)
     )
-    print(result)
+    logger.info(result)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
 import asyncio
 import re
 import math
+import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Tuple, Optional
 
 from prometheus_api_client import PrometheusConnect, PrometheusApiClientException
 import polars as pl
+
+logger = logging.getLogger(__name__)
 
 
 class PrometheusClient:
@@ -29,7 +32,7 @@ class PrometheusClient:
                 actual_size, max_size = response_size
                 # Calculate chunks needed based on size ratio
                 chunks_needed = math.ceil(actual_size / max_size) + 1  # Add buffer
-                print(f"Chunking required: {chunks_needed} chunks")
+                logger.info(f"Chunking required: {chunks_needed} chunks")
                 chunks = self._create_time_chunks(start, end, chunks_needed)
                 return await self._execute_chunks_parallel(query, chunks, step)
             raise
@@ -55,14 +58,14 @@ class PrometheusClient:
             chunks.append((current, next_time))
             current = next_time
         chunks.append((current, end))
-        print(f"Computed {len(chunks)} chunks")
+        logger.info(f"Computed {len(chunks)} chunks")
         return chunks
 
     async def _execute_single_query(
         self, query: str, start: datetime, end: datetime, step: timedelta
     ) -> List[Dict[str, Any]]:
         """Execute a single range query."""
-        print(f"Executing request: {query}")
+        logger.info(f"Executing request: {query}")
         loop = asyncio.get_running_loop()
         step_str = f"{int(step.total_seconds())}s"
 
@@ -87,7 +90,7 @@ class PrometheusClient:
                     # If chunk fails with size error, split it and execute sequentially
                     response_size = self._parse_response_size_error(str(e))
                     if response_size:
-                        print("Further chunking required")
+                        logger.info("Further chunking required")
                         return await self._handle_failed_chunk(query, start, end, step)
                     raise
 

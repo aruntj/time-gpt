@@ -1,7 +1,0 @@
-global:
-  scrape_interval: 15s
-
-scrape_configs: []
-
-remote_write:
-  - url: "https://your-remote-write-endpoint/api/v1/write"

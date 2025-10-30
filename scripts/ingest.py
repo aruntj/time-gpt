@@ -1,5 +1,14 @@
 from pathlib import Path
 import subprocess
+import logging
+
+# Ensure logging is configured (in case this module is run directly)
+if not logging.getLogger().handlers:
+    from time_gpt.logging_config import setup_logging
+
+    setup_logging()
+
+logger = logging.getLogger(__name__)
 
 
 def _prepare_tsdb_data(
@@ -19,7 +28,7 @@ def _prepare_tsdb_data(
         "/config/bucket-config.yaml",
         "--log.level=debug",
     ]
-    print(
+    logger.info(
         f"Preparing TSDB data in {data_directory} using Thanos Convert with command: {' '.join(cmd)}"
     )
     if not subprocess.run(cmd).returncode == 0:
@@ -43,7 +52,7 @@ def _copy_tsdb_data(
         "-c",
         "rsync -r --ignore-existing --exclude='.*' /src/ /data/blocks/",
     ]
-    print(
+    logger.info(
         f"Copying data from {data_directory} to volume {destination_volume} with command: {' '.join(cmd)}"
     )
     if not subprocess.run(cmd).returncode == 0:
