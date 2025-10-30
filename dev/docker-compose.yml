@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  cortex:
+    image: quay.io/cortexproject/cortex
+    command:
+      - -config.file=/config/cortex-config.yaml
+    volumes:
+      - ./cortex/cortex-config.yaml:/config/cortex-config.yaml:ro
+      - cortex_data:/data
+    ports:
+      - "9009:9009"
+    healthcheck:
+      test: wget -qO- http://127.0.0.1:9009/ready
+      interval: 10s
+      timeout: 10s
+      retries: 3
+    restart: on-failure
+  grafana:
+    image: grafana/grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_USERS_DEFAULT_THEME=light
+      - GF_LOG_MODE=console
+      - GF_LOG_LEVEL=critical
+    volumes:
+      - ./grafana/grafana-datasource-docker.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
+      - ./grafana/grafana-dashboard.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+    ports:
+      - "3000:3000"
+
+volumes:
+  cortex_data:
+    driver: local

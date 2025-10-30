@@ -1,0 +1,23 @@
+[project]
+name = "time-gpt"
+version = "0.1.0"
+description = "Experimental project that trains a transformer model on time series data"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "polars>=1.34.0",
+    "prometheus-api-client>=0.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.407",
+    "ruff>=0.14.2",
+]
+
+[tool.pyright]
+typeCheckingMode = "standard"
+
+
+
+
